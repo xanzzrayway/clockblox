@@ -24,6 +24,7 @@ class World : GLSurfaceView.Renderer {
     private var phase = 0f; private var ground = false
     @Volatile var joyX = 0f; @Volatile var joyY = 0f; @Volatile var jump = false
     var time = 0f; var won = false
+    @Volatile var shot: ((android.graphics.Bitmap) -> Unit)? = null
     var onHud: (String) -> Unit = {}
     private var w = 1; private var h = 1; private var last = 0L
     private var aP = 0; private var aN = 0; private var uVP = 0; private var uM = 0; private var uC = 0
@@ -110,6 +111,15 @@ class World : GLSurfaceView.Renderer {
             if (p.t != "finish") studs(p)
         }
         if (playing) character()
+        shot?.let { done ->
+            shot = null
+            val buf = ByteBuffer.allocateDirect(w * h * 4)
+            glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, buf)
+            val raw = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            raw.copyPixelsFromBuffer(buf)
+            val flip = android.graphics.Matrix().apply { postScale(1f, -1f) }
+            done(android.graphics.Bitmap.createBitmap(raw, 0, 0, w, h, flip, false))
+        }
     }
 
     private fun character() {
@@ -123,11 +133,15 @@ class World : GLSurfaceView.Renderer {
             }
             limb(s * .25f, 1f, -s * swing, -.5f, 0x23252e)
             limb(s * .75f, 1.98f, if (ground) s * swing else -160f, -.5f, 0x3d4a3f)
-            box(root, s * .14f, 2.43f, .46f, .08f, .12f, .02f, 0x111111)
+            box(root, s * .14f, 2.43f, .41f, .08f, .12f, .02f, 0x111111)
         }
         box(root, 0f, 1.5f, 0f, 1f, 1f, .5f, 0x3d4a3f)
-        box(root, 0f, 2.37f, 0f, .9f, .7f, .9f, 0xf2d3b1)
-        box(root, 0f, 2.8f, -.03f, .96f, .22f, .96f, 0x1c1c22)
+        val head = root.clone(); Matrix.translateM(head, 0, 0f, 2.02f, 0f); Matrix.scaleM(head, 0, 1.35f, 5.4f, 1.35f); draw(stud, head, 0xf2d3b1)
+        box(root, 0f, 2.22f, .41f, .24f, .05f, .02f, 0x111111)
+        box(root, 0f, 2.73f, -.03f, .9f, .22f, .9f, 0x1c1c22)
+        box(root, 0f, 2.45f, -.4f, .88f, .6f, .16f, 0x1c1c22)
+        for (s in listOf(-.43f, .43f)) box(root, s, 2.5f, -.08f, .12f, .46f, .6f, 0x1c1c22)
+        for (i in 0 until 11) { val g = i * 2.4f; val r = .12f + i % 3 * .12f; box(root, sin(g) * r, 2.9f, cos(g) * r, .2f, .3f, .2f, 0x1c1c22) }
     }
 
     fun respawn() {

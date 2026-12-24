@@ -25,6 +25,11 @@ class Touch(c: Context, private val world: World, private val onTap: (Float, Flo
         canvas.drawCircle(jx(), jy(), 65 * d, paint)
         canvas.drawCircle(jx() + kx, jy() + ky, 28 * d, paint)
         canvas.drawCircle(bx(), jy(), 44 * d, paint)
+        val arrow = android.graphics.Path()
+        listOf(0f to -18f, 16f to 0f, 7f to 0f, 7f to 16f, -7f to 16f, -7f to 0f, -16f to 0f).forEachIndexed { i, (x, y) ->
+            if (i == 0) arrow.moveTo(bx() + x * d, jy() + y * d) else arrow.lineTo(bx() + x * d, jy() + y * d)
+        }
+        canvas.drawPath(arrow, paint)
     }
 
     fun reset() { joy = -1; jumper = -1; kx = 0f; ky = 0f; last.clear(); world.joyX = 0f; world.joyY = 0f; world.jump = false; invalidate() }
