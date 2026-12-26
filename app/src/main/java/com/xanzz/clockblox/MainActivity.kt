@@ -16,6 +16,7 @@ import android.webkit.WebViewClient
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var game = false
+    private var night = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(state: Bundle?) {
@@ -51,17 +52,21 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun dark(on: Boolean) = runOnUiThread { night = on; bars() }
+
+        @JavascriptInterface
         fun tap() = runOnUiThread { web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
     }
 
     @Suppress("DEPRECATION")
     private fun bars() {
-        window.statusBarColor = Color.WHITE
-        window.navigationBarColor = Color.WHITE
+        val bg = if (night) Color.parseColor("#121215") else Color.WHITE
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
         val light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         window.decorView.systemUiVisibility = if (game)
             View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-        else light
+        else if (night) 0 else light
     }
 
     override fun onWindowFocusChanged(focus: Boolean) { super.onWindowFocusChanged(focus); if (focus) bars() }
